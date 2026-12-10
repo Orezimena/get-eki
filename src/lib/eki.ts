@@ -27,8 +27,10 @@ export const PRODUCT_CATEGORIES = [
 
 export const REGIONS = [
   "North West",
+  "North East",
   "Yorkshire",
   "Midlands",
+  "East of England",
   "London",
   "South East",
   "South West",
