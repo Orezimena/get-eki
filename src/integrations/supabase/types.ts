@@ -34,6 +34,7 @@ export type Database = {
           type: string
           typical_days: string | null
         }
+        ComputedFields: never
         Insert: {
           categories_accepted?: string[]
           city: string
@@ -83,6 +84,7 @@ export type Database = {
           product_category: string | null
           trading_region: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -109,6 +111,7 @@ export type Database = {
           review_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -140,6 +143,7 @@ export type Database = {
           review_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -182,6 +186,7 @@ export type Database = {
           user_id: string | null
           would_return: string
         }
+        ComputedFields: never
         Insert: {
           comment?: string | null
           created_at?: string
@@ -236,6 +241,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
