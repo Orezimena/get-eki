@@ -190,3 +190,26 @@ test("directory cards display supplied organisers while search remains limited t
     2,
   );
 });
+
+test("public directory limits cards to 20 and shows the total plus page controls", async () => {
+  const data = Array.from({ length: 109 }, (_, i) => market(i + 1, { name: `Market ${i + 1}` }));
+  const html = await renderDirectory(data);
+  assert.equal((html.match(/href="\/markets\/market-\d+"/g) ?? []).length, 20);
+  assert.match(html, /Showing 1–20 of 109 markets/);
+  assert.match(html, /aria-label="Market pages"/);
+  assert.match(html, /aria-label="Page 6"/);
+  assert.doesNotMatch(html, /href="\/markets\/market-21"/);
+  assert.match(html, /id="market-results-heading"[^>]*tabindex="-1"/);
+});
+
+test("single-page and empty directories hide pagination but retain accurate result counts", async () => {
+  for (const total of [0, 1, 20]) {
+    const html = await renderDirectory(Array.from({ length: total }, (_, i) => market(i + 1)));
+    assert.doesNotMatch(html, /aria-label="Market pages"/);
+    assert.ok(
+      html.includes(
+        total === 0 ? "Showing 0 of 0 markets" : `Showing 1–${total} of ${total} markets`,
+      ),
+    );
+  }
+});
