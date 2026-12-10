@@ -1,6 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Search, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { MarketPagination } from "@/components/MarketPagination";
+import {
+  paginateMarkets,
+  pageForCriteria,
+  scrollToMarketResults,
+} from "@/lib/directory-pagination";
 import { MarketCard } from "@/components/MarketCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -74,6 +80,29 @@ function MarketsPage() {
     minScore: minScore === ANY ? null : Number(minScore),
     ratedOnly,
   });
+  // The query supplies alphabetical order. Include incoming IDs so any
+  // change to that order also resets pagination, without changing sorting.
+  const criteriaKey = JSON.stringify([
+    search,
+    types,
+    region,
+    fee[0],
+    minScore,
+    ratedOnly,
+    markets?.map((market) => market.id),
+  ]);
+  const [pageState, setPageState] = useState({ key: criteriaKey, page: 1 });
+  const currentPage = pageForCriteria(pageState, criteriaKey);
+  // Adjust during render so a changed filter never briefly renders an old page.
+  if (currentPage !== pageState) setPageState(currentPage);
+  const pagination = paginateMarkets(filtered, currentPage.page);
+  const resultsRef = useRef<HTMLHeadingElement>(null);
+  function changePage(requestedPage: number) {
+    const next = paginateMarkets(filtered, requestedPage).page;
+    if (next === pagination.page) return;
+    setPageState({ key: criteriaKey, page: next });
+    scrollToMarketResults(resultsRef.current);
+  }
   const showSearchEmpty = !isLoading && searched.length === 0;
 
   const filtersActive =
@@ -215,40 +244,65 @@ function MarketsPage() {
         </div>
       )}
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {isLoading
-          ? Array.from({ length: 6 }).map((_, i) => (
-              <Skeleton key={i} className="h-40 rounded-xl" />
-            ))
-          : filtered.map(({ market, stats }) => (
-              <MarketCard key={market.id} market={market} stats={stats} />
-            ))}
-      </div>
+      <section className="mt-6" aria-labelledby="market-results-heading">
+        <h2
+          id="market-results-heading"
+          ref={resultsRef}
+          tabIndex={-1}
+          className="scroll-mt-24 text-xl font-bold focus:outline-none"
+        >
+          Market results
+        </h2>
+        {!isLoading && (
+          <p role="status" aria-atomic="true" className="mt-2 text-sm text-muted-foreground">
+            {pagination.total === 0
+              ? "Showing 0 of 0 markets"
+              : `Showing ${pagination.start}–${pagination.end} of ${pagination.total} markets`}
+          </p>
+        )}
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {isLoading
+            ? Array.from({ length: 6 }).map((_, i) => (
+                <Skeleton key={i} className="h-40 rounded-xl" />
+              ))
+            : pagination.items.map(({ market, stats }) => (
+                <MarketCard key={market.id} market={market} stats={stats} />
+              ))}
+        </div>
 
-      {!isLoading && filtered.length === 0 && (
-        <div className="eki-panel mt-6 p-10 text-center">
-          {searched.length === 0 ? (
-            <>
-              <p className="font-medium">
-                No markets found. Try a different search or clear your filters
-              </p>
-              <SuggestMarketLink />
-            </>
-          ) : (
-            <>
-              <p className="font-medium">No markets match your filters</p>
+        {!isLoading && (
+          <MarketPagination
+            page={pagination.page}
+            pageCount={pagination.pageCount}
+            onPageChange={changePage}
+          />
+        )}
+
+        {!isLoading && filtered.length === 0 && (
+          <div className="eki-panel mt-6 p-10 text-center">
+            {searched.length === 0 ? (
+              <>
+                <p className="font-medium">
+                  No markets found. Try a different search or clear your filters
+                </p>
+                <SuggestMarketLink />
+              </>
+            ) : (
+              <>
+                <p className="font-medium">No markets match your filters</p>
+                <Button className="mt-4" onClick={clearFilters} variant="outline">
+                  Clear filters
+                </Button>
+              </>
+            )}
+            {searched.length === 0 && filtersActive && (
               <Button className="mt-4" onClick={clearFilters} variant="outline">
                 Clear filters
               </Button>
-            </>
-          )}
-          {searched.length === 0 && filtersActive && (
-            <Button className="mt-4" onClick={clearFilters} variant="outline">
-              Clear filters
-            </Button>
-          )}
-        </div>
-      )}
+            )}
+          </div>
+        )}
+      </section>
     </div>
   );
 }
