@@ -39,7 +39,7 @@ The existing records are left untouched, as you asked.
 ## 4. Records needing review (87), with reasons
 - **The Makers Market (10):** Crewe, Lymm and Tarporley show "No upcoming Markets", so they may be inactive. Bolton, Sandbach, Warrington and Trentham have no postcode or name I could confirm. Preston Flag Market and Preston Friargate are the possible duplicate above. Quayside Media City only lists a Christmas edition.
 - **Independent Street Bents (1):** the source page returned only a cookie wall.
-- **Little Bird Made (15):** source not fetched. Six rows have no city (Harewood, Knaresborough, Malton, Ripon, Sutton Bank, Thirsk, Wetherby is seven, counting Wetherby). Acomb is the possible duplicate above. The market names are venue labels only.
+- **Little Bird Made (15):** source not fetched. Seven rows have no city (Harewood, Knaresborough, Malton, Ripon, Sutton Bank, Thirsk, Wetherby). Acomb is the possible duplicate above. The market names are venue labels only.
 - **London Farmers' Markets (18):** farmers' markets don't fit any existing type (Makers, Craft Market, Artisan, Pop-up, Christmas Market). These are flagged rather than forced into one.
 - **Support The Makers (6):** all six reuse one FAQ page, so the event names and schedules are not confirmed.
 - **Craft & Flea (19):** all reuse one calendar page. Addresses are venue names only, with no street or postcode. Final names are not confirmed.
