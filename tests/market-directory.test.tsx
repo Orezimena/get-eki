@@ -173,3 +173,20 @@ test("search-empty and filter-empty states remain distinct, and clearing filters
     0,
   );
 });
+
+test("directory cards display supplied organisers while search remains limited to market name and city", async () => {
+  const data = [market(1, { organiser: "Northern Events" }), market(2, { organiser: null })];
+  const html = await renderDirectory(data);
+  assert.match(html, /Northern Events/);
+  assert.equal((html.match(/Organiser: /g) ?? []).length, 1);
+  assert.match(html, /href="\/markets\/market-1"/);
+  const directoryRows = data.map((market) => ({ market, stats: computeStats([]) }));
+  assert.equal(
+    directoryResults(directoryRows, { ...defaults, search: "Northern Events" }).filtered.length,
+    0,
+  );
+  assert.equal(
+    directoryResults(directoryRows, { ...defaults, search: "Leeds" }).filtered.length,
+    2,
+  );
+});
