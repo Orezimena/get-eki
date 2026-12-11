@@ -15,7 +15,19 @@ import {
 } from "@/lib/market-creation";
 import { supabase } from "@/integrations/supabase/client";
 
-export function MarketForm({ market }: { market?: Market }) {
+export function MarketForm({
+  market,
+  initialValues,
+  onSave,
+  title,
+  submitLabel,
+}: {
+  market?: Market;
+  initialValues?: MarketDraft;
+  onSave?: (draft: MarketDraft) => Promise<{ id: number; slug: string }>;
+  title?: string;
+  submitLabel?: string;
+}) {
   const queryClient = useQueryClient();
   const [create] = useState(() => createMarketCreator(supabase, market));
   const mounted = useRef(false);
@@ -28,7 +40,7 @@ export function MarketForm({ market }: { market?: Market }) {
   const [draft, setDraft] = useState<MarketDraft>(() =>
     market
       ? marketDraftFromRecord(market)
-      : {
+      : (initialValues ?? {
           name: "",
           city: "",
           location: "",
@@ -38,9 +50,9 @@ export function MarketForm({ market }: { market?: Market }) {
           description: "",
           stall_fee_min: "",
           stall_fee_max: "",
-        },
+        }),
   );
-  const [customSlug, setCustomSlug] = useState(!!market);
+  const [customSlug, setCustomSlug] = useState(!!market || !!initialValues);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -77,7 +89,7 @@ export function MarketForm({ market }: { market?: Market }) {
     setFailure(null);
     setErrors({});
     try {
-      const result = await create({
+      const result = await (onSave ?? create)({
         ...draft,
         categories_accepted: draft.categories_accepted?.filter((value) => value.trim()),
       });
@@ -133,7 +145,9 @@ export function MarketForm({ market }: { market?: Market }) {
       <Link to="/admin" className="text-primary underline">
         Back to admin
       </Link>
-      <h1 className="mt-4 text-3xl font-extrabold">{market ? "Edit Market" : "Add Market"}</h1>
+      <h1 className="mt-4 text-3xl font-extrabold">
+        {title ?? (market ? "Edit Market" : "Add Market")}
+      </h1>
       {created ? (
         <div className="eki-panel mt-6 space-y-4 p-6">
           <p role="status">
@@ -203,6 +217,22 @@ export function MarketForm({ market }: { market?: Market }) {
           {field("hours", "Opening hours", false)}
           {field("typical_days", "Typical days", false)}
           {field("postcode", "Postcode", false)}
+          <div className="space-y-1.5">
+            <Label htmlFor="market-event-date">One-off event date (optional)</Label>
+            <Input
+              id="market-event-date"
+              type="date"
+              value={draft.event_date ?? ""}
+              disabled={busy}
+              onChange={(event) => change("event_date", event.target.value)}
+              aria-invalid={!!errors.event_date}
+            />
+            {errors.event_date && (
+              <p role="alert" className="text-sm text-destructive">
+                {errors.event_date}
+              </p>
+            )}
+          </div>
           <div className="space-y-1.5">
             <Label htmlFor="categories_accepted">
               Accepted categories (optional, one per line)
@@ -295,7 +325,7 @@ export function MarketForm({ market }: { market?: Market }) {
             </p>
           )}
           <Button type="submit" disabled={busy}>
-            {busy ? "Saving market…" : market ? "Save changes" : "Create market"}
+            {busy ? "Saving market…" : (submitLabel ?? (market ? "Save changes" : "Create market"))}
           </Button>
           {busy && (
             <p role="status" className="text-sm">

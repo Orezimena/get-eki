@@ -36,6 +36,18 @@ const marketSchema = z
         /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
         "Use lowercase letters, numbers and single hyphens for the URL.",
       ),
+    event_date: z
+      .string()
+      .refine(
+        (value) =>
+          value === "" ||
+          (/^\d{4}-\d{2}-\d{2}$/.test(value) &&
+            !Number.isNaN(Date.parse(value)) &&
+            new Date(value).toISOString().slice(0, 10) === value),
+        "Enter a valid event date.",
+      )
+      .default("")
+      .transform((value) => value || null),
     description: z.string().trim().max(2000),
     organiser: z.string().trim().max(160).default(""),
     frequency: z.string().trim().max(160).default(""),
@@ -99,6 +111,7 @@ const literalPattern = (value: string) => value.replace(/[\\%_]/g, "\\$&");
 
 export function marketDraftFromRecord(market: Market): MarketDraft {
   return {
+    event_date: market.event_date ?? "",
     name: market.name,
     city: market.city,
     location: market.location,
@@ -141,6 +154,9 @@ export function createMarketCreator(
         .ilike("name", literalPattern(values.name))
         .ilike("city", literalPattern(values.city))
         .ilike("location", literalPattern(values.location));
+      duplicateQuery = values.event_date
+        ? duplicateQuery.eq("event_date", values.event_date)
+        : duplicateQuery.is("event_date", null);
       if (existing) {
         slugQuery = slugQuery.neq("id", existing.id);
         duplicateQuery = duplicateQuery.neq("id", existing.id);

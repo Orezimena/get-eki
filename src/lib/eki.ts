@@ -2,6 +2,7 @@ import type { Database } from "@/integrations/supabase/types";
 
 export type Market = Database["public"]["Tables"]["markets"]["Row"];
 export type Review = Database["public"]["Tables"]["reviews"]["Row"];
+export type PublicReview = Omit<Review, "user_id" | "legacy_id" | "created_at">;
 export type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 
 export const DIMENSIONS = [
@@ -53,7 +54,9 @@ export type MarketStats = {
 
 const round1 = (n: number) => Math.round(n * 10) / 10;
 
-export function computeStats(reviews: Review[]): MarketStats {
+export function computeStats(
+  reviews: Pick<Review, DimensionKey | "status" | "would_return">[],
+): MarketStats {
   const approved = reviews.filter((review) => review.status === "approved");
   const count = approved.length;
   if (count === 0) {
@@ -85,7 +88,9 @@ export function computeStats(reviews: Review[]): MarketStats {
   };
 }
 
-export function sortReviews(reviews: Review[]): Review[] {
+export function sortReviews<T extends Pick<Review, "helpful_count" | "trading_date">>(
+  reviews: T[],
+): T[] {
   return [...reviews].sort(
     (a, b) =>
       b.helpful_count - a.helpful_count ||

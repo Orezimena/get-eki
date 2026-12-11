@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import type { Market, Review } from "./eki";
+import type { Market, Review, PublicReview } from "./eki";
 
 export const marketsQuery = {
   queryKey: ["markets"],
@@ -13,8 +13,12 @@ export const marketsQuery = {
 
 export const approvedReviewsQuery = {
   queryKey: ["reviews", "approved"],
-  queryFn: async (): Promise<Review[]> => {
-    const { data, error } = await supabase.from("reviews").select("*").eq("status", "approved");
+  queryFn: async (): Promise<PublicReview[]> => {
+    const { data, error } = await supabase
+      .from("public_reviews")
+      .select(
+        "id,market_id,trading_date,product_category,trading_region,footfall_quality,crowd_spend_power,organiser_communication,stall_fee_vs_return,setup_logistics,would_return,comment,helpful_count,status",
+      );
     if (error) throw error;
     return data;
   },

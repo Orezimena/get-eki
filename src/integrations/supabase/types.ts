@@ -6,6 +6,32 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[]
 
+export type SuggestionRow = {
+  id: string;
+  user_id: string | null;
+  request_id: string;
+  submission_hash: string;
+  name: string;
+  organiser: string;
+  city: string;
+  location: string | null;
+  region: string | null;
+  postcode: string | null;
+  type: string | null;
+  recurrence: string | null;
+  event_date: string | null;
+  review: Json | null;
+  review_region: string | null;
+  review_status: string | null;
+  status: string;
+  market_id: number | null;
+  review_id: string | null;
+  decision_payload: Json | null;
+  moderated_by: string | null;
+  moderated_at: string | null;
+  created_at: string;
+};
+
 export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
@@ -20,6 +46,7 @@ export type Database = {
           city: string
           created_at: string
           description: string | null
+          event_date: string | null;
           frequency: string | null
           hours: string | null
           id: number
@@ -40,6 +67,7 @@ export type Database = {
           city: string
           created_at?: string
           description?: string | null
+          event_date?: string | null;
           frequency?: string | null
           hours?: string | null
           id?: number
@@ -59,6 +87,7 @@ export type Database = {
           city?: string
           created_at?: string
           description?: string | null
+          event_date?: string | null;
           frequency?: string | null
           hours?: string | null
           id?: number
@@ -235,6 +264,27 @@ export type Database = {
           },
         ]
       }
+      market_suggestions: {
+        Row: SuggestionRow;
+        Insert: never;
+        Update: never;
+        Relationships: [
+          {
+            foreignKeyName: "market_suggestions_market_id_fkey";
+            columns: ["market_id"];
+            isOneToOne: false;
+            referencedRelation: "markets";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "market_suggestions_review_id_fkey";
+            columns: ["review_id"];
+            isOneToOne: true;
+            referencedRelation: "reviews";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       user_roles: {
         Row: {
           id: string
@@ -256,9 +306,29 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
-    }
+      public_reviews: {
+        Row: Omit<
+          Database["public"]["Tables"]["reviews"]["Row"],
+          "user_id" | "legacy_id" | "created_at"
+        >;
+        Relationships: [];
+      };
+    };
     Functions: {
+      submit_market_suggestion: {
+        Args: { p_request_id: string; p_market: Json; p_review?: Json | null };
+        Returns: Json;
+      };
+      moderate_market_suggestion: {
+        Args: {
+          p_id: string;
+          p_action: string;
+          p_review_status?: string;
+          p_market?: Json | null;
+          p_target_market_id?: number | null;
+        };
+        Returns: Json;
+      };
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
