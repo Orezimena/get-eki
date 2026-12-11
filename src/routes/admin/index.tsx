@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/PasswordInput";
+import { PendingMarkets } from "@/components/PendingMarkets";
 import { ReviewDecisionActions } from "@/components/ReviewDecisionActions";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DIMENSIONS, formatDate } from "@/lib/eki";
@@ -70,6 +71,8 @@ function Admin() {
       </div>
       <p className="mt-1 text-muted-foreground">Pending reviews waiting to go live.</p>
 
+      <PendingMarkets />
+      <h2 className="mt-8 text-2xl font-bold">Pending Reviews</h2>
       <div className="mt-6 space-y-4">
         {isLoading && <Skeleton className="h-32 rounded-xl" />}
 
@@ -123,6 +126,7 @@ function Admin() {
                   disabled={isFetching}
                   onSettled={() => {
                     void queryClient.invalidateQueries({ queryKey: ["reviews"] });
+                    void queryClient.invalidateQueries({ queryKey: ["market_suggestions"] });
                   }}
                 />
               </article>

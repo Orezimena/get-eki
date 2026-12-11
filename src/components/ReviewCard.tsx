@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Flag, ThumbsUp } from "lucide-react";
 import { toast } from "sonner";
-import { DIMENSIONS, FLAG_REASONS, formatDate, type Review } from "@/lib/eki";
+import { DIMENSIONS, FLAG_REASONS, formatDate, type PublicReview } from "@/lib/eki";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth";
 import { Badge } from "@/components/ui/badge";
@@ -26,7 +26,7 @@ export function ReviewCard({
   voted,
   onVoted,
 }: {
-  review: Review;
+  review: PublicReview;
   voted: boolean;
   onVoted: () => void;
 }) {
@@ -82,7 +82,7 @@ export function ReviewCard({
   }
 
   return (
-    <article className="eki-panel p-5">
+    <article id={`review-${review.id}`} className="eki-panel p-5">
       <div className="flex flex-wrap items-center gap-2">
         <Badge className={cn("border", returnStyles[review.would_return])}>
           Would return: {review.would_return}
@@ -109,7 +109,9 @@ export function ReviewCard({
         <Button
           variant="outline"
           size="sm"
-          className={cn(hasVoted && "border-transparent bg-mint text-mint-foreground hover:bg-mint/85")}
+          className={cn(
+            hasVoted && "border-transparent bg-mint text-mint-foreground hover:bg-mint/85",
+          )}
           onClick={toggleVote}
           disabled={busy}
           aria-pressed={hasVoted}

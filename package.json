@@ -11,7 +11,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "test": "node --import ./tests/register-tsx.mjs --test tests/*.test.mjs tests/*.test.tsx",
-    "test:auth": "node --import ./tests/register-tsx.mjs --test tests/auth-flow.test.mjs tests/auth-components.test.tsx"
+    "test:auth": "node --import ./tests/register-tsx.mjs --test tests/auth-flow.test.mjs tests/auth-components.test.tsx",
+    "test:database": "node tests/run-suggestions-database.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

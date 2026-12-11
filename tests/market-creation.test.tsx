@@ -59,6 +59,10 @@ function harness(
           filters.push(["eq", ...args]);
           return chain;
         },
+        is(...args: unknown[]) {
+          filters.push(["is", ...args]);
+          return chain;
+        },
         neq(...args: unknown[]) {
           filters.push(["neq", ...args]);
           return chain;

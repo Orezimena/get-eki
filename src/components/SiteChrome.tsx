@@ -69,7 +69,7 @@ export function SiteHeader() {
                   <Link to="/account">Profile settings</Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
-                  <Link to="/my-reviews">My Reviews</Link>
+                  <Link to="/my-contributions">My Contributions</Link>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onSelect={() => void handleSignOut()}>Sign out</DropdownMenuItem>
@@ -111,11 +111,11 @@ export function SiteHeader() {
                 Profile settings
               </Link>
               <Link
-                to="/my-reviews"
+                to="/my-contributions"
                 className="text-sm font-medium text-foreground hover:text-primary"
                 onClick={() => setOpen(false)}
               >
-                My Reviews
+                My Contributions
               </Link>
               <Button variant="outline" size="sm" onClick={handleSignOut}>
                 Sign out

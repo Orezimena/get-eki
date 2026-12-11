@@ -11,12 +11,14 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountRouteImport } from './routes/account'
+import { Route as MyContributionsRouteImport } from './routes/my-contributions'
 import { Route as MyReviewsRouteImport } from './routes/my-reviews'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ReviewSubmittedRouteImport } from './routes/review-submitted'
 import { Route as SigninRouteImport } from './routes/signin'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as SuggestMarketRouteImport } from './routes/suggest-market'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminAddMarketRouteImport } from './routes/admin/add-market'
@@ -34,6 +36,11 @@ const IndexRoute = IndexRouteImport.update({
 const AccountRoute = AccountRouteImport.update({
   id: '/account',
   path: '/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyContributionsRoute = MyContributionsRouteImport.update({
+  id: '/my-contributions',
+  path: '/my-contributions',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MyReviewsRoute = MyReviewsRouteImport.update({
@@ -64,6 +71,11 @@ const SigninRoute = SigninRouteImport.update({
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
   path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SuggestMarketRoute = SuggestMarketRouteImport.update({
+  id: '/suggest-market',
+  path: '/suggest-market',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VerifyEmailRoute = VerifyEmailRouteImport.update({
@@ -110,12 +122,14 @@ const MarketsSlugReviewRoute = MarketsSlugReviewRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/my-contributions': typeof MyContributionsRoute
   '/my-reviews': typeof MyReviewsRoute
   '/onboarding': typeof OnboardingRoute
   '/reset-password': typeof ResetPasswordRoute
   '/review-submitted': typeof ReviewSubmittedRoute
   '/signin': typeof SigninRoute
   '/signup': typeof SignupRoute
+  '/suggest-market': typeof SuggestMarketRoute
   '/verify-email': typeof VerifyEmailRoute
   '/admin/add-market': typeof AdminAddMarketRoute
   '/admin/manage-markets': typeof AdminManageMarketsRoute
@@ -128,12 +142,14 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/my-contributions': typeof MyContributionsRoute
   '/my-reviews': typeof MyReviewsRoute
   '/onboarding': typeof OnboardingRoute
   '/reset-password': typeof ResetPasswordRoute
   '/review-submitted': typeof ReviewSubmittedRoute
   '/signin': typeof SigninRoute
   '/signup': typeof SignupRoute
+  '/suggest-market': typeof SuggestMarketRoute
   '/verify-email': typeof VerifyEmailRoute
   '/admin/add-market': typeof AdminAddMarketRoute
   '/admin/manage-markets': typeof AdminManageMarketsRoute
@@ -147,12 +163,14 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/my-contributions': typeof MyContributionsRoute
   '/my-reviews': typeof MyReviewsRoute
   '/onboarding': typeof OnboardingRoute
   '/reset-password': typeof ResetPasswordRoute
   '/review-submitted': typeof ReviewSubmittedRoute
   '/signin': typeof SigninRoute
   '/signup': typeof SignupRoute
+  '/suggest-market': typeof SuggestMarketRoute
   '/verify-email': typeof VerifyEmailRoute
   '/admin/add-market': typeof AdminAddMarketRoute
   '/admin/manage-markets': typeof AdminManageMarketsRoute
@@ -167,12 +185,14 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/account'
+    | '/my-contributions'
     | '/my-reviews'
     | '/onboarding'
     | '/reset-password'
     | '/review-submitted'
     | '/signin'
     | '/signup'
+    | '/suggest-market'
     | '/verify-email'
     | '/admin/add-market'
     | '/admin/manage-markets'
@@ -185,12 +205,14 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/account'
+    | '/my-contributions'
     | '/my-reviews'
     | '/onboarding'
     | '/reset-password'
     | '/review-submitted'
     | '/signin'
     | '/signup'
+    | '/suggest-market'
     | '/verify-email'
     | '/admin/add-market'
     | '/admin/manage-markets'
@@ -203,12 +225,14 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/account'
+    | '/my-contributions'
     | '/my-reviews'
     | '/onboarding'
     | '/reset-password'
     | '/review-submitted'
     | '/signin'
     | '/signup'
+    | '/suggest-market'
     | '/verify-email'
     | '/admin/add-market'
     | '/admin/manage-markets'
@@ -222,12 +246,14 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AccountRoute: typeof AccountRoute
+  MyContributionsRoute: typeof MyContributionsRoute
   MyReviewsRoute: typeof MyReviewsRoute
   OnboardingRoute: typeof OnboardingRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ReviewSubmittedRoute: typeof ReviewSubmittedRoute
   SigninRoute: typeof SigninRoute
   SignupRoute: typeof SignupRoute
+  SuggestMarketRoute: typeof SuggestMarketRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
   AdminAddMarketRoute: typeof AdminAddMarketRoute
   AdminManageMarketsRoute: typeof AdminManageMarketsRoute
@@ -252,6 +278,13 @@ declare module '@tanstack/react-router' {
       path: '/account'
       fullPath: '/account'
       preLoaderRoute: typeof AccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-contributions': {
+      id: '/my-contributions'
+      path: '/my-contributions'
+      fullPath: '/my-contributions'
+      preLoaderRoute: typeof MyContributionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/my-reviews': {
@@ -294,6 +327,13 @@ declare module '@tanstack/react-router' {
       path: '/signup'
       fullPath: '/signup'
       preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/suggest-market': {
+      id: '/suggest-market'
+      path: '/suggest-market'
+      fullPath: '/suggest-market'
+      preLoaderRoute: typeof SuggestMarketRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/verify-email': {
@@ -358,12 +398,14 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccountRoute: AccountRoute,
+  MyContributionsRoute: MyContributionsRoute,
   MyReviewsRoute: MyReviewsRoute,
   OnboardingRoute: OnboardingRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ReviewSubmittedRoute: ReviewSubmittedRoute,
   SigninRoute: SigninRoute,
   SignupRoute: SignupRoute,
+  SuggestMarketRoute: SuggestMarketRoute,
   VerifyEmailRoute: VerifyEmailRoute,
   AdminAddMarketRoute: AdminAddMarketRoute,
   AdminManageMarketsRoute: AdminManageMarketsRoute,

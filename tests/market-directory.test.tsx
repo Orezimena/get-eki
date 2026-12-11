@@ -85,13 +85,10 @@ async function renderDirectory(data: Market[] | null) {
   return html;
 }
 function suggestion(html: string) {
-  const links =
-    html.match(/<a\b[^>]*href="https:\/\/forms\.gle\/JDL6aSWgUGZHm5L56"[^>]*>[\s\S]*?<\/a>/g) ?? [];
+  const links = html.match(/<a\b[^>]*href="\/suggest-market"[^>]*>[\s\S]*?<\/a>/g) ?? [];
   assert.equal(links.length, 1, "There must be exactly one suggestion link");
-  assert.match(links[0], /target="_blank"/);
-  assert.match(links[0], /rel="noopener noreferrer"/);
+  assert.doesNotMatch(links[0], /target="_blank"/);
   assert.match(links[0], /Can(?:&#x27;|')t find your market\? Suggest a market/);
-  assert.match(links[0], /opens in a new tab/);
   assert.match(links[0], /min-h-11/);
   assert.match(links[0], /focus-visible:ring-2/);
   assert.doesNotMatch(links[0], /tabindex="-1"|aria-hidden="true"/);
@@ -100,7 +97,7 @@ function suggestion(html: string) {
 test("public directory places one safe suggestion link below search and preserves unrated cards and dynamic count", async () => {
   const html = await renderDirectory(markets);
   suggestion(html);
-  const index = html.indexOf("https://forms.gle/");
+  const index = html.indexOf("/suggest-market");
   assert.ok(html.indexOf('aria-label="Search markets"') < index);
   assert.ok(index < html.indexOf("Market type"));
   assert.match(html, /2 UK popup markets to explore/);
@@ -112,7 +109,7 @@ test("public directory places one safe suggestion link below search and preserve
 test("empty search-results state contains the only suggestion link and keeps a neutral zero count", async () => {
   const html = await renderDirectory([]);
   suggestion(html);
-  assert.ok(html.indexOf("No markets found") < html.indexOf("https://forms.gle/"));
+  assert.ok(html.indexOf("No markets found") < html.indexOf("/suggest-market"));
   assert.match(html, /0 UK popup markets to explore/);
 });
 test("loading directory retains a single public suggestion link below search", async () => {

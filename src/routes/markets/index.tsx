@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Search, X } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
 import { MarketPagination } from "@/components/MarketPagination";
@@ -309,14 +309,11 @@ function MarketsPage() {
 
 function SuggestMarketLink() {
   return (
-    <a
-      href="https://forms.gle/JDL6aSWgUGZHm5L56"
-      target="_blank"
-      rel="noopener noreferrer"
+    <Link
+      to="/suggest-market"
       className="mt-2 inline-flex min-h-11 items-center rounded-md text-sm font-medium text-primary underline underline-offset-4 hover:text-primary/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
     >
       Can't find your market? Suggest a market
-      <span className="sr-only"> (opens in a new tab)</span>
-    </a>
+    </Link>
   );
 }

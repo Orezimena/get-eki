@@ -48,6 +48,7 @@ async function renderPage(
 ) {
   const queryClient =
     client ?? new QueryClient({ defaultOptions: { queries: { enabled: false, retry: false } } });
+  queryClient.setQueryData(["market_suggestions", "mine", value.user?.id], []);
   const key = ["reviews", "mine", value.user?.id];
   if (data) queryClient.setQueryData(key, data);
   if (error)
@@ -244,10 +245,14 @@ test("real auth transitions clear private histories on switch and logout, retain
   client.setQueryData(["reviews", "approved"], ["public"]);
   client.setQueryData(["markets"], ["public"]);
   client.setQueryData(["reviews", "mine", "owner-a"], [review()]);
+  client.setQueryData(["market_suggestions", "mine", "owner-a"], ["private suggestion"]);
   event({ user: { id: "owner-b" } });
+  assert.equal(client.getQueryData(["market_suggestions", "mine", "owner-a"]), undefined);
   assert.equal(client.getQueryData(["reviews", "mine", "owner-a"]), undefined);
   client.setQueryData(["reviews", "mine", "owner-b"], [review()]);
+  client.setQueryData(["market_suggestions", "mine", "owner-b"], ["private suggestion"]);
   await store.signOut();
+  assert.equal(client.getQueryData(["market_suggestions", "mine", "owner-b"]), undefined);
   assert.equal(client.getQueryData(["reviews", "mine", "owner-b"]), undefined);
   assert.deepEqual(client.getQueryData(["reviews", "approved"]), ["public"]);
   assert.deepEqual(client.getQueryData(["markets"]), ["public"]);
@@ -277,6 +282,9 @@ test("My Reviews is a safe return destination and both signed-in navigation vari
   assert.equal(safeReturnTo("/my-reviews"), "/my-reviews");
   assert.equal(authDestination(null, "/my-reviews"), "/onboarding?returnTo=%2Fmy-reviews");
   const source = readFileSync(new URL("../src/components/SiteChrome.tsx", import.meta.url), "utf8");
-  assert.equal((source.match(/to="\/my-reviews"/g) ?? []).length, 2);
-  assert.match(source, /<DropdownMenuItem asChild>\s*<Link to="\/my-reviews">My Reviews<\/Link>/);
+  assert.equal((source.match(/to="\/my-contributions"/g) ?? []).length, 2);
+  assert.match(
+    source,
+    /<DropdownMenuItem asChild>\s*<Link to="\/my-contributions">My Contributions<\/Link>/,
+  );
 });

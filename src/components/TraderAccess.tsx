@@ -34,9 +34,11 @@ export function TraderAccess({
           <h1 className="text-2xl font-extrabold">
             {destination === "/my-reviews"
               ? "Sign in to view your reviews"
-              : destination === "/account"
-                ? "Sign in to view your account"
-                : "Sign in to leave a review"}
+              : destination === "/suggest-market"
+                ? "Sign in to suggest a market"
+                : destination === "/account"
+                  ? "Sign in to view your account"
+                  : "Sign in to leave a review"}
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Reviews stay anonymous — we only need an account to keep them genuine.
